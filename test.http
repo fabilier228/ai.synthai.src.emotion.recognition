@@ -1,0 +1,98 @@
+### Emotion Recognition API - Test Requests
+
+@baseUrl = http://localhost:8082
+
+### 1. Root endpoint - Basic service info
+GET {{baseUrl}}/
+Accept: application/json
+
+### 2. Health check
+GET {{baseUrl}}/health
+Accept: application/json
+
+### 3. Detect emotion - Single text (positive sentiment)
+POST {{baseUrl}}/detect_emotion
+Content-Type: application/json
+
+{
+  "text": "This is amazing! I love it!",
+  "return_probs": false
+}
+
+### 4. Detect emotion - Single text with probabilities
+POST {{baseUrl}}/detect_emotion
+Content-Type: application/json
+
+{
+  "text": "I feel really sad and disappointed today.",
+  "return_probs": true
+}
+
+### 5. Detect emotion - Single text with threshold
+POST {{baseUrl}}/detect_emotion
+Content-Type: application/json
+
+{
+  "text": "Marek: Hej, Julio! Dawno cię nie widziałem. Co u ciebie słychać?\n\nJulia: Cześć, Marku! No, trochę się działo. Praca mnie ostatnio wykańcza, ale nadrabiam energię w weekendy. A u ciebie?\n\nMarek: U mnie podobnie. Właśnie zakończyliśmy duży projekt i mam wrażenie, że przez ostatni miesiąc spałem po cztery godziny dziennie.\n\nJulia: To brzmi jak powód do wakacji. Myślałeś, żeby gdzieś wyjechać?\n\nMarek: Wiesz co, tak. Zastanawiam się nad jakimś krótkim wypadem w góry. Brakuje mi świeżego powietrza, ciszy… i braku maili.\n\nJulia: Ha! Brzmi jak marzenie. A gdzie dokładnie?\n\nMarek: Myślałem o Bieszczadach. Nigdy tam nie byłem, a wszyscy mówią, że to idealne miejsce, żeby się \\\"wyłączyć\\\".\n\nJulia: Bieszczady są cudowne. Byłam raz i szczerze mówiąc, wróciłam innym człowiekiem. Zero zasięgu w niektórych miejscach – i to jest zaleta, nie wada.\n\nMarek: To mnie właśnie zachęca. A ty? Jak odpoczywasz ostatnio?\n\nJulia: Zaczęłam chodzić na zajęcia z ceramiki. Możesz się śmiać, ale naprawdę mnie to uspokaja.\n\nMarek: Nie no, czemu miałbym się śmiać? To brzmi super. Co już zrobiłaś?\n\nJulia: Misę, która miała być miską, ale wyszła trochę jak… asymetryczna rzeźba współczesna. I kubek krzywy jak drzewo w huraganie, ale jestem z niego dumna.\n\nMarek: Najważniejsze, że twoje. A zamierzasz dalej to rozwijać?\n\nJulia: Tak! Chcę spróbować zrobić coś większego, może dzbanek albo lampę. Instruktorka mówi, że mam dobrą wyobraźnię, tylko muszę nad techniką popracować.\n\nMarek: To chyba dobra metafora życia w ogóle.\n\nJulia: Ooo, filozof się znalazł. Chcesz o tym pogadać? Bo mogę wyciągnąć notes.\n\nMarek: Tylko nie mów, że masz ze sobą notes z cytatami.\n\nJulia: Mam! I to nie jeden. Ale spokojnie, nie będę go wyciągać. Chyba że poprosisz.\n\nMarek: Zdecydowanie nie poproszę. A tak serio — podziwiam cię, że znajdujesz czas na hobby. Ja czuję, że ciągle coś odkładam.\n\nJulia: Bo musisz zacząć od małych rzeczy. Nie planuj od razu całego roku, tylko 10 minut dziennie. Masz jakieś zajęcie, które sprawiało ci frajdę?\n\nMarek: Kiedyś dużo rysowałem. Ale teraz… nie wiem, chyba wyszedłem z wprawy.\n\nJulia: To wróć do tego. Serio. Kup szkicownik i rysuj choćby głupie kreski. Nie chodzi o mistrzostwo.\n\nMarek: Może masz rację. Może powinienem zacząć od czegoś prostego. Zwłaszcza teraz, po tej pracy nad projektem.\n\nJulia: Trzymam cię za słowo! A jak chcesz, to możesz się ze mną wybrać na ceramikę. Pierwsze zajęcia są często za darmo.\n\nMarek: To by było coś. Marek – mistrz garncarski. Już to widzę.\n\nJulia: Połamią ci się ręce od gliny, ale będziemy się śmiać.\n\nMarek: A to najważniejsze.\n\nJulia: Dokładnie. Wiesz co, powinniśmy częściej tak pogadać. Zawsze jakoś lepiej się czuję.\n\nMarek: Ja też. Dobrze jest wyrwać się z codziennego biegu i pogadać z kimś, kto naprawdę słucha.\n\nJulia: To kiedy następna rozmowa?\n\nMarek: Może po twoich zajęciach z ceramiką? Pokażesz mi tę swoją \\\"asymetryczną misę\\\".\n\nJulia: To umowa! A ty przyniesiesz szkicownik, dobra?\n\nMarek: Dobra. Mamy deal.",
+  "return_probs": true,
+  "threshold": 0.7
+}
+
+### 6. Detect emotion - Empty text (should return 400 error)
+POST {{baseUrl}}/detect_emotion
+Content-Type: application/json
+
+{
+  "text": "",
+  "return_probs": false
+}
+
+### 7. Detect emotion batch - Multiple texts
+POST {{baseUrl}}/detect_emotion_batch
+Content-Type: application/json
+
+{
+  "texts": [
+    "I'm so happy today!",
+    "This is terrible.",
+    "Just a regular day.",
+    "I'm extremely excited about this opportunity!"
+  ],
+  "return_probs": false
+}
+
+### 8. Detect emotion batch - Multiple texts with probabilities
+POST {{baseUrl}}/detect_emotion_batch
+Content-Type: application/json
+
+{
+  "texts": [
+    "Great product! Highly recommend.",
+    "Very disappointed with the service.",
+    "It's okay, nothing special."
+  ],
+  "return_probs": true
+}
+
+### 9. Detect emotion batch - With threshold
+POST {{baseUrl}}/detect_emotion_batch
+Content-Type: application/json
+
+{
+  "texts": [
+    "Absolutely wonderful experience!",
+    "Could be better.",
+    "Worst purchase ever!"
+  ],
+  "return_probs": true,
+  "threshold": 0.8
+}
+
+### 10. Detect emotion batch - Empty array (should return 400 error)
+POST {{baseUrl}}/detect_emotion_batch
+Content-Type: application/json
+
+{
+  "texts": [],
+  "return_probs": false
+}
