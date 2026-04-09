@@ -65,6 +65,7 @@ coverage.xml
 *.cover
 *.log
 .pytest_cache/
+reports/
 
 # Transformers / ML Models
 *.bin

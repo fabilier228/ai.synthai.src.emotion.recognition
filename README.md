@@ -53,6 +53,27 @@ python main.py
 
 Server runs on http://localhost:8082
 
+## Integration Test Reports
+
+Install test report tooling:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+Generate integration tests with XML and HTML reports:
+
+```bash
+python3 -m pytest tests/integration_test.py \
+  --junitxml=reports/integration/junit.xml \
+  --html=reports/integration/report.html --self-contained-html
+```
+
+Generated artifacts:
+
+- `reports/integration/junit.xml` (JUnit XML for CI)
+- `reports/integration/report.html` (HTML report)
+
 ## Docker
 
 ```bash
