@@ -33,6 +33,13 @@ class EmotionApiIntegrationTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "ok")
 
+    def test_root_endpoint_should_return_service_metadata(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["service"], "Emotion Recognition API")
+        self.assertEqual(response.json()["status"], "healthy")
+
     def test_detect_emotion_should_return_label(self):
         response = self.client.post(
             "/detect_emotion",
@@ -43,6 +50,25 @@ class EmotionApiIntegrationTest(unittest.TestCase):
         self.assertEqual(response.json()["label"], "positive")
         self.assertIn("probs", response.json())
 
+    def test_detect_emotion_without_probs_should_return_label_only(self):
+        response = self.client.post(
+            "/detect_emotion",
+            json={"text": "Simple text", "return_probs": False},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["label"], "positive")
+        self.assertIsNone(response.json()["probs"])
+
+    def test_detect_emotion_with_empty_text_should_return_error(self):
+        response = self.client.post(
+            "/detect_emotion",
+            json={"text": "   ", "return_probs": False},
+        )
+
+        self.assertEqual(response.status_code, 500)
+        self.assertIn("Text cannot be empty", response.json()["detail"])
+
     def test_detect_emotion_batch_should_return_results(self):
         response = self.client.post(
             "/detect_emotion_batch",
@@ -51,6 +77,26 @@ class EmotionApiIntegrationTest(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["results"], ["positive", "positive"])
+
+    def test_detect_emotion_batch_with_probs_should_return_probability_payload(self):
+        response = self.client.post(
+            "/detect_emotion_batch",
+            json={"texts": ["Hello", "Bye"], "return_probs": True},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["results"]), 2)
+        self.assertEqual(response.json()["results"][0]["label"], "positive")
+        self.assertIn("probs", response.json()["results"][0])
+
+    def test_detect_emotion_batch_with_empty_list_should_return_error(self):
+        response = self.client.post(
+            "/detect_emotion_batch",
+            json={"texts": [], "return_probs": False},
+        )
+
+        self.assertEqual(response.status_code, 500)
+        self.assertIn("Texts list cannot be empty", response.json()["detail"])
 
 
 if __name__ == "__main__":
